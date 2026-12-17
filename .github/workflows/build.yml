@@ -1,0 +1,522 @@
+name: Build Widget Islami APK
+on:
+  workflow_dispatch:
+  push:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Install Android SDK 34
+        run: sdkmanager "platforms;android-34" "build-tools;34.0.0"
+      - uses: gradle/actions/setup
+-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Generate project files
+        run: |
+          mkdir -p .github/workflows app app/src/main app/src/main/java/com/hade/widgetislami app/src/main/res/drawable app/src/main/res/layout app/src/main/res/values app/src/main/res/xml
+          cat > settings.gradle <<'EOF_WIDGET_0'
+          rootProject.name = 'WidgetIslami'
+          include ':app'
+          EOF_WIDGET_0
+          cat > build.gradle <<'EOF_WIDGET_1'
+          buildscript {
+              repositories { google(); mavenCentral() }
+              dependencies { classpath 'com.android.tools.build:gradle:8.5.2' }
+          }
+          allprojects { repositories { google(); mavenCentral() } }
+          EOF_WIDGET_1
+          cat > app/build.gradle <<'EOF_WIDGET_2'
+          apply plugin: 'com.android.application'
+          android {
+              namespace 'com.hade.widgetislami'
+              compileSdk 34
+              defaultConfig {
+                  applicationId 'com.hade.widgetislami'
+                  minSdk 26
+                  targetSdk 34
+                  versionCode 1
+                  versionName '1.0'
+              }
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+          }
+          EOF_WIDGET_2
+          cat > app/src/main/AndroidManifest.xml <<'EOF_WIDGET_3'
+          <manifest xmlns:android=
+"http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+              <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+              <application android:label="Widget Islami" android:theme="@android:style/Theme.Material.Light.DarkActionBar">
+                  <activity android:name=".MainActivity" android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+                  <receiver android:name=".PrayerWidgetProvider" android:exported="true" android:label="Countdown Sholat + Ramadhan">
+                      <intent-filter>
+                          <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                          <action android:name="android.intent.action.BOOT_COMPLETED" />
+                          <action android:name="android.intent.action.TIME_SET" />
+                          <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                      </intent-filter>
+                      <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_prayer_info" />
+                  </receiver>
+              </application>
+          </manifest>
+          EOF_WIDGET_3
+          cat > app/src/main/res/values/strings.xml <<'EOF_WIDGET_4'
+          <resources>
+              <string name="app_name">Widget Islami</string>
+              <string name="widget_desc">Countdown sholat dan Ramadhan, transparan</string>
+          </resources>
+          EOF_WIDGET_4
+          cat > app/src/main/res/xml/widget_prayer_info.xml <<'EOF_WIDGET_5'
+          <appwidget-provider xmlns:android="http://schemas.android
+.com/apk/res/android"
+              android:minWidth="320dp"
+              android:minHeight="110dp"
+              android:targetCellWidth="4"
+              android:targetCellHeight="2"
+              android:minResizeWidth="250dp"
+              android:minResizeHeight="90dp"
+              android:maxResizeWidth="420dp"
+              android:maxResizeHeight="180dp"
+              android:updatePeriodMillis="1800000"
+              android:initialLayout=
+"@layout/widget_prayer"
+              android:resizeMode="horizontal|vertical"
+              android:widgetCategory="home_screen"
+              android:description="@string/widget_desc" />
+          EOF_WIDGET_5
+          cat > app/src/main/res/drawable/ic_sunrise.xml <<'EOF_WIDGET_6'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" 
+android:viewportHeight="24">
+              <path android:strokeColor="#FFFFFF" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="@android:color/transparent" android:pathData="M5,18 A7,7 0 0,1 19,18" />
+              <path android:strokeColor="#FFFFFF" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="@android:color/transparent" android:pathData="M3,21 L21,21" />
+              <path android:strokeColor="#FFFFFF" 
+android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="@android:color/transparent" android:pathData="M12,8 L12,3" />
+              <path android:strokeColor="#FFFFFF" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="@android:color/transparent" android:pathData="M9,5.5 L12,2.5 L15,5.5" />
+          </vector>
+          EOF_WIDGET_6
+          cat > app/src/main/res/drawable/ic_sun.xml <<'EOF_WIDGET_7'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+              <path android:strokeColor="#FFFFFF" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="@android:color/transparent" android:pathData="M12,8 a4,4 0 1,0 0.01,0" />
+              <path android:strokeColor="#FFFFFF" android:strokeWidth="1.8" android:strokeLineCap="round" 
+android:strokeLineJoin="round" android:fillColor="@android:color/transparent" android:pathData="M12,2.5 L12,5" />
+              <path android:strokeColor="#FFFFFF" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="@android:color/transparent" android:pathData="M12,19 L12,21.5" />
+              <path android:strokeColor="#FFFFFF" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" 
+android:fillColor="@android:color/transparent" android:pathData="M2.5,12 L5,12" />
+              <path android:strokeColor="#FFFFFF" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="@android:color/transparent" android:pathData="M19,12 L21.5,12" />
+              <path android:strokeColor="#FFFFFF" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="@android:
+color/transparent" android:pathData="M5,5 L6.8,6.8" />
+              <path android:strokeColor="#FFFFFF" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="@android:color/transparent" android:pathData="M17.2,17.2 L19,19" />
+              <path android:strokeColor="#FFFFFF" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="@android:color/transparent" android:pathData="M19,5 
+L17.2,6.8" />
+              <path android:strokeColor="#FFFFFF" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="@android:color/transparent" android:pathData="M6.8,17.2 L5,19" />
+          </vector>
+          EOF_WIDGET_7
+          cat > app/src/main/res/drawable/ic_cloud.xml <<'EOF_WIDGET_8'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" 
+android:viewportWidth="24" android:viewportHeight="24">
+              <path android:strokeColor="#FFFFFF" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="@android:color/transparent" android:pathData="M6.5,19 a4.5,4.5 0 0,1 -0.4,-8.98 A6,6 0 0,1 17.8,8.6 A4,4 0 0,1 17.5,19 Z" />
+          </vector>
+          EOF_WIDGET_8
+          cat > app/src/main/res/drawable/ic_sunset.xml <<'EOF_WIDGET_9'
+          <vector xmlns:android="http://schemas.android.com/apk/res
+/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+              <path android:strokeColor="#FFFFFF" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="@android:color/transparent" android:pathData="M5,18 A7,7 0 0,1 19,18" />
+              <path android:strokeColor="#FFFFFF" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="@android:
+color/transparent" android:pathData="M3,21 L21,21" />
+              <path android:strokeColor="#FFFFFF" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="@android:color/transparent" android:pathData="M12,2.5 L12,7.5" />
+              <path android:strokeColor="#FFFFFF" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round" android:fillColor="@android:color/transparent" android:pathData="M9,5 L12,8 
+L15,5" />
+          </vector>
+          EOF_WIDGET_9
+          cat > app/src/main/res/drawable/ic_moon.xml <<'EOF_WIDGET_10'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+              <path android:fillColor="#FFFFFF" android:pathData="M20,14.5 A8.5,8.5 0 1,1 9.5,4 A7,7 0 0,0 20,14.5 Z" />
+          </vector>
+          EOF_WIDGET_10
+          cat > app/src/main/res/layout/widget_prayer.xml <<'EOF_WIDGET_11'
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:id="@+id/widgetRoot"
+              android:layout_width="match_parent"
+              android:layout_height="match_parent"
+              android:orientation="horizontal"
+              android:background="@android:color/transparent"
+              
+android:paddingStart="10dp"
+              android:paddingEnd="6dp"
+              android:paddingTop="8dp"
+              android:paddingBottom="8dp">
+              <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="0.36" android:orientation="vertical" android:gravity="center_vertical">
+                  <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="34dp" android:text="RAMADAN" android:textColor="#FFFFFF" android:textSize="11sp" android:letterSpacing="0.12" 
+android:shadowColor="#80000000" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="2" />
+                  <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+                      <ImageView android:layout_width="30dp" android:layout_height="30dp" android:src="@drawable/ic_moon" />
+                      <TextView android:id="@+id/ramadanLine1" android:layout_width="wrap_content" 
+android:layout_height="wrap_content" android:layout_marginStart="4dp" android:text="ramadhan" android:textColor="#FFFFFF" android:textSize="19sp" android:textStyle="bold" android:shadowColor="#80000000" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="2" />
+                  </LinearLayout>
+                  <TextView android:id="@+id/ramadanLine2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="34dp" android:text="-- hari lagi" android:textColor="#FFFFFF" 
+android:textSize="19sp" android:textStyle="bold" android:shadowColor="#80000000" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="2" />
+              </LinearLayout>
+              <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="0.64" android:orientation="vertical" android:gravity="center_vertical">
+                  <TextView android:id="@+id/nextLine" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:text="-- ada di --:--" android:textColor="#FFFFFF" 
+android:textSize="15sp" android:textStyle="bold" android:shadowColor="#80000000" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="2" />
+                  <Chronometer android:id="@+id/countdown" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:textColor="#FFFFFF" android:textSize="21sp" android:textStyle="bold" android:shadowColor="#80000000" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="2" />
+                  <LinearLayout 
+android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+                          <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center_horizontal">
+                              <ImageView android:id="@+id/icon0" android:layout_width="19dp" android:layout_height="19dp" android:src="@drawable/ic_sunrise" />
+                              <TextView android:id="@+id/name0" 
+android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Subuh" android:textColor="#FFFFFF" android:textSize="10sp" android:shadowColor="#80000000" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="2" />
+                              <TextView android:id="@+id/time0" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="--:--" android:textColor="#FFFFFF" android:textSize="11sp" android:shadowColor="#80000000" android:shadowDx="0" android:shadowDy="1" 
+android:shadowRadius="2" />
+                          </LinearLayout>
+                          <View android:layout_width="1dp" android:layout_height="42dp" android:layout_gravity="center_vertical" android:background="#55FFFFFF" />
+                          <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center_horizontal">
+                              <ImageView android:id="@+id/icon1" android:layout_width="19dp" android:layout_height="19dp" android:src="@drawable/ic_sun" 
+/>
+                              <TextView android:id="@+id/name1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Dzuhur" android:textColor="#FFFFFF" android:textSize="10sp" android:shadowColor="#80000000" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="2" />
+                              <TextView android:id="@+id/time1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="--:--" android:textColor="#FFFFFF" android:textSize="11sp" 
+android:shadowColor="#80000000" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="2" />
+                          </LinearLayout>
+                          <View android:layout_width="1dp" android:layout_height="42dp" android:layout_gravity="center_vertical" android:background="#55FFFFFF" />
+                          <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center_horizontal">
+                              <ImageView android:id="@+id/icon2" 
+android:layout_width="19dp" android:layout_height="19dp" android:src="@drawable/ic_cloud" />
+                              <TextView android:id="@+id/name2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Ashar" android:textColor="#FFFFFF" android:textSize="10sp" android:shadowColor="#80000000" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="2" />
+                              <TextView android:id="@+id/time2" android:layout_width="wrap_content" 
+android:layout_height="wrap_content" android:text="--:--" android:textColor="#FFFFFF" android:textSize="11sp" android:shadowColor="#80000000" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="2" />
+                          </LinearLayout>
+                          <View android:layout_width="1dp" android:layout_height="42dp" android:layout_gravity="center_vertical" android:background="#55FFFFFF" />
+                          <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" 
+android:gravity="center_horizontal">
+                              <ImageView android:id="@+id/icon3" android:layout_width="19dp" android:layout_height="19dp" android:src="@drawable/ic_sunset" />
+                              <TextView android:id="@+id/name3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Maghrib" android:textColor="#FFFFFF" android:textSize="10sp" android:shadowColor="#80000000" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="2" />
+                              <TextView 
+android:id="@+id/time3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="--:--" android:textColor="#FFFFFF" android:textSize="11sp" android:shadowColor="#80000000" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="2" />
+                          </LinearLayout>
+                          <View android:layout_width="1dp" android:layout_height="42dp" android:layout_gravity="center_vertical" android:background="#55FFFFFF" />
+                          <LinearLayout android:layout_width="0dp" 
+android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:gravity="center_horizontal">
+                              <ImageView android:id="@+id/icon4" android:layout_width="19dp" android:layout_height="19dp" android:src="@drawable/ic_moon" />
+                              <TextView android:id="@+id/name4" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Isya" android:textColor="#FFFFFF" android:textSize="10sp" android:shadowColor="#80000000" android:shadowDx="0" 
+android:shadowDy="1" android:shadowRadius="2" />
+                              <TextView android:id="@+id/time4" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="--:--" android:textColor="#FFFFFF" android:textSize="11sp" android:shadowColor="#80000000" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="2" />
+                          </LinearLayout>
+                  </LinearLayout>
+              </LinearLayout>
+          </LinearLayout>
+          EOF_WIDGET_11
+          cat > 
+app/src/main/java/com/hade/widgetislami/PrayerWidgetProvider.java <<'EOF_WIDGET_12'
+          package com.hade.widgetislami;
+
+          import android.app.AlarmManager;
+          import android.app.PendingIntent;
+          import android.appwidget.AppWidgetManager;
+          import android.appwidget.AppWidgetProvider;
+          import android.content.ComponentName;
+          import android.content.Context;
+          import 
+android.content.Intent;
+          import android.content.SharedPreferences;
+          import android.graphics.Color;
+          import android.icu.util.IslamicCalendar;
+          import android.os.Build;
+          import android.os.SystemClock;
+          import android.widget.RemoteViews;
+
+          import java.text.SimpleDateFormat;
+          import java.util.Calendar;
+          import java.util.Locale;
+          import java.util.TimeZone;
+
+          public class 
+PrayerWidgetProvider extends AppWidgetProvider {
+              public static final String[] CITY_NAMES = {"Tangerang Selatan","Jakarta","Bandung","Semarang","Yogyakarta","Surabaya","Medan","Makassar"};
+              public static final double[][] CITY_COORDS = {{-6.32,106.72},{-6.21,106.85},{-6.92,107.61},{-6.97,110.42},{-7.80,110.36},{-7.25,112.75},{3.59,98.67},{-5.15,119.43}};
+              public static final String[] CITY_TZ = {"Asia/Jakarta","Asia/Jakarta","Asia/Jakarta","Asia/Jakarta","Asia/Jakarta","Asia/Jakarta","Asia/Jakarta","Asia/Makassar"};
+              static final String[] NAMES = 
+{"Subuh","Dzuhur","Ashar","Maghrib","Isya"};
+              static final int[] NAME_IDS = {R.id.name0,R.id.name1,R.id.name2,R.id.name3,R.id.name4};
+              static final int[] TIME_IDS = {R.id.time0,R.id.time1,R.id.time2,R.id.time3,R.id.time4};
+              static final int[] ICON_IDS = {R.id.icon0,R.id.icon1,R.id.icon2,R.id.icon3,R.id.icon4};
+
+              @Override public void onUpdate(Context context, AppWidgetManager manager, int[] ids) {
+                  for (int id : ids) updateOne(context, manager, id);
+                  scheduleNext(context);
+              }
+
+              @Override public void onReceive(Context context, Intent intent) {
+                  super.onReceive(context, intent);
+                  String a = intent.getAction();
+                  if (Intent.ACTION_BOOT_COMPLETED.equals(a) || Intent.ACTION_TIME_CHANGED.equals(a)
+                          || Intent.ACTION_TIMEZONE_CHANGED.equals(a)) {
+                      updateAll(context);
+                  }
+              }
+
+              public static void 
+updateAll(Context context) {
+                  AppWidgetManager manager = AppWidgetManager.getInstance(context);
+                  int[] ids = manager.getAppWidgetIds(new ComponentName(context, PrayerWidgetProvider.class));
+                  for (int id : ids) updateOne(context, manager, id);
+                  scheduleNext(context);
+              }
+
+              static int cityIndex(Context context) {
+                  SharedPreferences p = context.getSharedPreferences("widget", Context.MODE_PRIVATE);
+                  int i = p.getInt("city", 0);
+                  return (i >= 0 && i < 
+CITY_NAMES.length) ? i : 0;
+              }
+
+              static void updateOne(Context context, AppWidgetManager manager, int widgetId) {
+                  int city = cityIndex(context);
+                  TimeZone tz = TimeZone.getTimeZone(CITY_TZ[city]);
+                  long now = System.currentTimeMillis();
+                  long[] today = PrayerCalc.times(now, CITY_COORDS[city][0], CITY_COORDS[city][1], tz);
+                  int next = -1;
+                  for (int i = 0; i < today.length; i++) if (today[i] > now) 
+{ next = i; break; }
+                  long nextTime;
+                  int nextIndex;
+                  if (next >= 0) { nextIndex = next; nextTime = today[next]; }
+                  else {
+                      nextIndex = 0;
+                      long[] tomorrow = PrayerCalc.times(now + 86400000L, CITY_COORDS[city][0], CITY_COORDS[city][1], tz);
+                      nextTime = tomorrow[0];
+                  }
+                  SimpleDateFormat fmt = new SimpleDateFormat("HH:mm", Locale.US);
+                  fmt.setTimeZone(tz);
+                  RemoteViews 
+views = new RemoteViews(context.getPackageName(), R.layout.widget_prayer);
+                  views.setTextViewText(R.id.nextLine, NAMES[nextIndex] + " ada di " + fmt.format(nextTime));
+                  long base = SystemClock.elapsedRealtime() + (nextTime - now);
+                  views.setChronometer(R.id.countdown, base, null, true);
+                  views.setChronometerCountDown(R.id.countdown, true);
+                  for (int i = 0; i < 5; i++) {
+                      views.setTextViewText(TIME_IDS[i], fmt.format(today[i]));
+                      int alpha = (i == nextIndex && next >= 0) ? 255 : (today[i] <= now ? 150 : 225);
+                      int color = Color.argb(alpha, 255, 255, 255);
+                      views.setTextColor(NAME_IDS[i], color);
+                      views.setTextColor(TIME_IDS[i], color);
+                      views.setInt(ICON_IDS[i], "setColorFilter", color);
+                  }
+                  String[] ramadan = ramadanText(now, tz);
+                  views.setTextViewText(R.id.ramadanLine1, 
+ramadan[0]);
+                  views.setTextViewText(R.id.ramadanLine2, ramadan[1]);
+                  Intent open = new Intent(context, MainActivity.class);
+                  PendingIntent pi = PendingIntent.getActivity(context, 0, open,
+                          PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                  views.setOnClickPendingIntent(R.id.widgetRoot, pi);
+                  manager.updateAppWidget(widgetId, views);
+              }
+
+              static String[] ramadanText(long now, TimeZone tz) {
+                  IslamicCalendar ic = new IslamicCalendar();
+                  ic.setCalculationType(IslamicCalendar.CalculationType.ISLAMIC_UMALQURA);
+                  ic.setTimeInMillis(now);
+                  int year = ic.get(IslamicCalendar.YEAR);
+                  int month = ic.get(IslamicCalendar.MONTH);
+                  int day = ic.get(IslamicCalendar.DAY_OF_MONTH);
+                  if (month == 8) return new String[]{"ramadhan", "hari ke-" + day};
+                  int targetYear = (month < 8) ? year : year + 1;
+                  IslamicCalendar start = new IslamicCalendar();
+                  start.setCalculationType(IslamicCalendar.CalculationType.ISLAMIC_UMALQURA);
+                  start.clear();
+                  start.setCalculationType(IslamicCalendar.CalculationType.ISLAMIC_UMALQURA);
+                  start.set(IslamicCalendar.YEAR, targetYear);
+                  start.set(IslamicCalendar.MONTH, 8);
+                  
+start.set(IslamicCalendar.DAY_OF_MONTH, 1);
+                  long days = Math.round((startOfDay(start.getTimeInMillis(), tz) - startOfDay(now, tz)) / 86400000.0);
+                  if (days <= 0) days = 1;
+                  return new String[]{"ramadhan", days + " hari lagi"};
+              }
+
+              static long startOfDay(long millis, TimeZone tz) {
+                  Calendar c = Calendar.getInstance(tz);
+                  c.setTimeInMillis(millis);
+                  c.set(Calendar.HOUR_OF_DAY, 0); c.set(Calendar.MINUTE, 0);
+                  c.set(Calendar.SECOND, 
+0); c.set(Calendar.MILLISECOND, 0);
+                  return c.getTimeInMillis();
+              }
+
+              static void scheduleNext(Context context) {
+                  int city = cityIndex(context);
+                  TimeZone tz = TimeZone.getTimeZone(CITY_TZ[city]);
+                  long now = System.currentTimeMillis();
+                  long[] today = PrayerCalc.times(now, CITY_COORDS[city][0], CITY_COORDS[city][1], tz);
+                  long trigger = startOfDay(now, tz) + 86400000L + 
+60000L;
+                  for (long t : today) if (t > now) { trigger = t + 15000L; break; }
+                  Intent intent = new Intent(context, PrayerWidgetProvider.class);
+                  intent.setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE);
+                  AppWidgetManager manager = AppWidgetManager.getInstance(context);
+                  int[] ids = manager.getAppWidgetIds(new ComponentName(context, PrayerWidgetProvider.class));
+                  intent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, 
+ids);
+                  PendingIntent pi = PendingIntent.getBroadcast(context, 7, intent,
+                          PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                  AlarmManager am = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+                  if (am == null) return;
+                  if (Build.VERSION.SDK_INT >= 31 && am.canScheduleExactAlarms()) {
+                      am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, trigger, pi);
+                  } else if 
+(Build.VERSION.SDK_INT < 31) {
+                      am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, trigger, pi);
+                  } else {
+                      am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, trigger, pi);
+                  }
+              }
+          }
+
+          class PrayerCalc {
+              static long[] times(long millis, double lat, double lng, TimeZone tz) {
+                  Calendar c = Calendar.getInstance(tz);
+                  c.setTimeInMillis(millis);
+                  int y = c.get(Calendar.YEAR), m = c.get(Calendar.MONTH) + 1, d = c.get(Calendar.DAY_OF_MONTH);
+                  double jd = julian(y, m, d) - lng / (15.0 * 24.0);
+                  double[] t = {5.0/24, 12.0/24, 15.0/24, 18.0/24, 19.0/24};
+                  double fajr = sunAngle(jd, lat, 20, t[0], -1);
+                  double dhuhr = midday(jd, t[1]);
+                  double asr = asrTime(jd, lat, t[2]);
+                  double maghrib = sunAngle(jd, lat, 0.833, t[3], 1);
+                  double isha = sunAngle(jd, lat, 18, t[4], 1);
+                  double[] hours = {fajr, dhuhr, asr, maghrib, isha};
+                  double tzHours = tz.getOffset(millis) / 3600000.0;
+                  long[] out = new long[5];
+                  for (int i = 0; i < 5; i++) {
+                      double h = hours[i] + tzHours - lng / 15.0 + 2.0 / 60.0;
+                      Calendar cc = Calendar.getInstance(tz);
+                      cc.set(y, m - 1, d, 0, 0, 0);
+                      cc.set(Calendar.MILLISECOND, 0);
+                      out[i] = cc.getTimeInMillis() + Math.round(h * 3600000.0);
+                  }
+                  return out;
+              }
+              static double julian(int y, int m, int d) {
+                  if (m <= 2) { y -= 1; m += 12; }
+                  int a = y / 100;
+                  int b = 2 - a + a / 4;
+                  return Math.floor(365.25 * (y + 4716)) + Math.floor(30.6001 * (m + 1)) + d + b - 1524.5;
+              }
+              static double fixAngle(double a) { a = a % 360; return a < 0 ? a + 360 : a; }
+              static double fixHour(double a) { a = a % 24; return a < 0 ? a + 24 : a; }
+              static double[] sunPos(double jd) {
+                  double d = jd - 2451545.0;
+                  double g = fixAngle(357.529 + 0.98560028 * d);
+                  double q = fixAngle(280.459 + 0.98564736 * d);
+                  double l = fixAngle(q + 1.915 * Math.sin(Math.toRadians(g)) + 0.020 * Math.sin(Math.toRadians(2 * g)));
+                  double e = 23.439 - 0.00000036 * d;
+                  double ra = fixHour(Math.toDegrees(Math.atan2(Math.cos(Math.toRadians(e)) * Math.sin(Math.toRadians(l)),
+                          Math.cos(Math.toRadians(l)))) / 15.0);
+                  double decl = Math.toDegrees(Math.asin(M
+ath.sin(Math.toRadians(e)) * Math.sin(Math.toRadians(l))));
+                  return new double[]{decl, q / 15.0 - ra};
+              }
+              static double midday(double jd, double t) { return fixHour(12 - sunPos(jd + t)[1]); }
+              static double sunAngle(double jd, double lat, double angle, double t, int dir) {
+                  double decl = sunPos(jd + t)[0];
+                  double noon = midday(jd, t);
+                  double term = (-Math.sin(Math.toRadians(angle)) - Math.sin(Math.toRadians(decl)) * 
+Math.sin(Math.toRadians(lat)))
+                          / (Math.cos(Math.toRadians(decl)) * Math.cos(Math.toRadians(lat)));
+                  term = Math.max(-1, Math.min(1, term));
+                  double diff = Math.toDegrees(Math.acos(term)) / 15.0;
+                  return noon + (dir < 0 ? -diff : diff);
+              }
+              static double asrTime(double jd, double lat, double t) {
+                  double decl = sunPos(jd + t)[0];
+                  double angle = -Math.toDegrees(Math.atan(1.0 / 
+(1.0 + Math.tan(Math.toRadians(Math.abs(lat - decl))))));
+                  return sunAngle(jd, lat, angle, t, 1);
+              }
+          }
+          EOF_WIDGET_12
+          cat > app/src/main/java/com/hade/widgetislami/MainActivity.java <<'EOF_WIDGET_13'
+          package com.hade.widgetislami;
+
+          import android.app.Activity;
+          import android.content.SharedPreferences;
+          import android.os.Bundle;
+          import android.view.View;
+          import android.widget.AdapterView;
+          import android.widget.ArrayAdapter;
+          import android.widget.LinearLayout;
+          import android.widget.Spinner;
+          import android.widget.TextView;
+
+          public class MainActivity extends Activity {
+              @Override protected void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  LinearLayout root = new LinearLayout(this);
+                  root.setOrientation(LinearLayout.VERTICAL);
+                  int pad = (int) (24 * getResources().getDisplayMetrics().density);
+                  root.setPadding(pad, pad, pad, pad);
+                  TextView title = new TextView(this);
+                  title.setText("Widget Islami");
+                  title.setTextSize(26);
+                  root.addView(title);
+                  TextView info = new TextView(this);
+                  info.setText("\nPilih kota, lalu pasang widgetnya:
+\n\n1. Tahan area kosong di home screen\n2. Tap Widget\n3. Cari Widget Islami\n4. Tahan Countdown Sholat + Ramadhan, tarik ke home screen\n\nWidgetnya transparan, jadi teks putihnya paling enak di atas wallpaper yang agak gelap. Tanggal Ramadhan masih perkiraan, bisa geser sehari menunggu sidang isbat.\n\nKota:");
+                  info.setTextSize(16);
+                  root.addView(info);
+                  Spinner spinner = new Spinner(this);
+                  spinner.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, PrayerWidgetProvider.CITY_NAMES));
+                  SharedPreferences prefs = getSharedPreferences("widget", MODE_PRIVATE);
+                  spinner.setSelection(prefs.getInt("city", 0));
+                  spinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+                      @Override public void onItemSelected(AdapterView<?> parent, View view, int pos, long id) {
+                          prefs.edit().putInt("city", pos).apply();
+                          PrayerWidgetProvider.updateAll(MainActivity.this);
+                      }
+                      @Override public void onNothingSelected(AdapterView<?> parent) {}
+                  });
+                  root.addView(spinner);
+                  setContentView(root);
+              }
+          }
+          EOF_WIDGET_13
+          cat > README.md <<'EOF_WIDGET_15'
+          # Widget Islami
+
+          Widget Android transparan: countdown sholat berikutnya + Ramadhan berapa hari lagi.
+          Jadwal dihitung di dalam aplikasi dengan metode Kemenag (Subuh 20 derajat, Isya 18 derajat, 
+Ashar Syafi'i, ihtiyath 2 menit).
+
+          ## Build APK dari hape (tanpa laptop)
+          1. Buat repo GitHub baru, kosong saja.
+          2. Di repo itu: Add file -> Create new file.
+          3. Nama file: .github/workflows/build.yml
+          4. Paste isi file widget-islami-build.yml yang diberikan terpisah, lalu Commit.
+          5. Buka tab Actions, tunggu workflow selesai (tanda centang hijau).
+          6. Tap hasil run -> Artifacts -> widget-islami-apk -> download.
+          7. Extract zip-nya, install 
+app-debug.apk.
+          8. Tahan home screen -> Widget -> Widget Islami -> tarik widgetnya ke home screen.
+
+          Alternatif: upload seluruh isi folder project ini ke repo, workflow .github/workflows/build-apk.yml akan jalan sendiri.
+          EOF_WIDGET_15
+      - name: Build APK
+        run: gradle :app:assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: widget-islami-apk
+          path: app/build/outputs/apk/
+debug/app-debug.apk
